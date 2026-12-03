@@ -99,4 +99,15 @@ describe('RelativeTime', () => {
     await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
     expect(wrapper.find(timeSel).text()).toBe(rtf('short').format(-1, 'hour'));
   });
+
+  it('compares a changed date to the current time instead of the last refresh', async () => {
+    wrapper = mount(RelativeTime, {
+      propsData: { datetime: fiveMinutesAgo, dataTestid },
+    });
+
+    // Move time forward without reaching the next refresh, then pass the new current time
+    vi.setSystemTime(new Date(now.getTime() + 20 * 1000));
+    await wrapper.setProps({ datetime: Date.now() });
+    expect(wrapper.find(timeSel).text()).toBe(rtf('short').format(0, 'second'));
+  });
 });

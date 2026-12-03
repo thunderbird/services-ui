@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { ref } from 'vue';
 import RelativeTime from '@/components/RelativeTime.vue';
+import PrimaryButton from '@/components/PrimaryButton.vue';
 import { TooltipPosition } from '@/definitions';
 
 // Timestamps relative to the current time, so stories always read sensibly
@@ -129,6 +131,32 @@ export const TooltipPositions: Story = {
     docs: {
       source: {
         code: '<p>\n  Last signed in <relative-time :datetime="date" :tooltip-position="TooltipPosition.Top" /> from Firefox on Linux.\n</p>\n<p>\n  Last signed in <relative-time :datetime="date" :tooltip-position="TooltipPosition.Bottom" /> from Firefox on Linux.\n</p>\n<p>\n  Last signed in <relative-time :datetime="date" :tooltip-position="TooltipPosition.Left" /> from Firefox on Linux.\n</p>\n<p>\n  Last signed in <relative-time :datetime="date" :tooltip-position="TooltipPosition.Right" /> from Firefox on Linux.\n</p>',
+      },
+    },
+  },
+};
+
+export const UpdatedDate: Story = {
+  render: () => ({
+    components: { RelativeTime, PrimaryButton },
+    setup() {
+      const savedAt = ref(Date.now());
+      const save = () => {
+        savedAt.value = Date.now();
+      };
+      return { savedAt, save };
+    },
+    template: `
+      <div style="display:flex;align-items:center;gap:1rem;padding-top:1.5rem;">
+        <primary-button @click="save">Save</primary-button>
+        <span>Last saved <relative-time :datetime="savedAt" /></span>
+      </div>
+    `,
+  }),
+  parameters: {
+    docs: {
+      source: {
+        code: '<primary-button @click="savedAt = Date.now()">Save</primary-button>\n<span>Last saved <relative-time :datetime="savedAt" /></span>',
       },
     },
   },

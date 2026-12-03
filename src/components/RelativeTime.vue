@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { formatTimeAgoIntl, useIntervalFn, useNow } from '@vueuse/core';
 import { i18n } from '@/composable/i18n';
 import { TooltipPosition } from '@/definitions';
@@ -20,6 +20,11 @@ const props = withDefaults(defineProps<Props>(), {
 
 // Refresh the relative text periodically so it stays accurate.
 const now = useNow({ scheduler: (cb) => useIntervalFn(cb, 30_000) });
+
+// Reset now on date changes, otherwise a fresh date is compared to a stale now and shows up in the future.
+watch(() => props.datetime, () => {
+  now.value = new Date();
+});
 
 const date = computed(() => new Date(props.datetime));
 // Null is checked explicitly, since it would otherwise parse to the Unix epoch.
