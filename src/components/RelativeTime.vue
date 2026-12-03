@@ -22,6 +22,8 @@ const props = withDefaults(defineProps<Props>(), {
 const now = useNow({ scheduler: (cb) => useIntervalFn(cb, 30_000) });
 
 const date = computed(() => new Date(props.datetime));
+// Null is checked explicitly, since it would otherwise parse to the Unix epoch.
+const isValid = computed(() => props.datetime !== null && !isNaN(date.value.getTime()));
 const isoString = computed(() => date.value.toISOString());
 
 const relative = computed(() => formatTimeAgoIntl(
@@ -42,7 +44,7 @@ const absolute = computed(() => new Intl.DateTimeFormat(
 </script>
 
 <template>
-  <tool-tip v-if="datetime !== null" :position="tooltipPosition" :data-testid="`${dataTestid}-tooltip`">
+  <tool-tip v-if="isValid" :position="tooltipPosition" :data-testid="`${dataTestid}-tooltip`">
     <template #default="{ tooltipId }">
       <time :datetime="isoString" tabindex="0" :aria-describedby="tooltipId" :data-testid="dataTestid">
         {{ relative }}

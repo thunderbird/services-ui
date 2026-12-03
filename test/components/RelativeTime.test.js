@@ -64,9 +64,15 @@ describe('RelativeTime', () => {
     expect(wrapper.find(timeSel).attributes('datetime')).toBe(fiveMinutesAgo.toISOString());
   });
 
-  it('renders nothing if datetime is null', () => {
+  it.each([
+    ['null', null],
+    ['undefined', undefined],
+    ['an empty string', ''],
+    ['an unparsable string', 'not a date'],
+    ['an object', {}],
+  ])('renders nothing if datetime is %s', (_, datetime) => {
     wrapper = mount(RelativeTime, {
-      propsData: { datetime: null, dataTestid },
+      propsData: { datetime, dataTestid },
     });
 
     expect(wrapper.find(timeSel).exists()).toBe(false);
