@@ -13,7 +13,8 @@ describe('RelativeTime', () => {
   const tooltipSel = `[data-testid=${dataTestid}-tooltip]`;
 
   // Expected output is computed with Intl directly, so tests don't depend on locale data
-  const rtf = (style) => new Intl.RelativeTimeFormat(i18n.locale.value, { style, numeric: 'auto' });
+  const rtf = (style, numeric = 'always') => new Intl.RelativeTimeFormat(i18n.locale.value, { style, numeric });
+  const nowText = rtf('short', 'auto').format(0, 'second');
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -108,6 +109,25 @@ describe('RelativeTime', () => {
     // Move time forward without reaching the next refresh, then pass the new current time
     vi.setSystemTime(new Date(now.getTime() + 20 * 1000));
     await wrapper.setProps({ datetime: Date.now() });
-    expect(wrapper.find(timeSel).text()).toBe(rtf('short').format(0, 'second'));
+    expect(wrapper.find(timeSel).text()).toBe(nowText);
+  });
+
+  it.each([
+    ['in the past', -59 * 1000],
+    ['in the future', 59 * 1000],
+  ])('renders now for dates within a minute %s', (_, offset) => {
+    wrapper = mount(RelativeTime, {
+      propsData: { datetime: now.getTime() + offset, dataTestid },
+    });
+
+    expect(wrapper.find(timeSel).text()).toBe(nowText);
+  });
+
+  it('renders numbers instead of calendar words like yesterday', () => {
+    wrapper = mount(RelativeTime, {
+      propsData: { datetime: now.getTime() - 35 * 60 * 60 * 1000, dataTestid },
+    });
+
+    expect(wrapper.find(timeSel).text()).toBe(rtf('short').format(-1, 'day'));
   });
 });

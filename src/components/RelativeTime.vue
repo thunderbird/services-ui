@@ -31,16 +31,23 @@ const date = computed(() => new Date(props.datetime));
 const isValid = computed(() => props.datetime !== null && !isNaN(date.value.getTime()));
 const isoString = computed(() => date.value.toISOString());
 
-const relative = computed(() => formatTimeAgoIntl(
-  date.value,
-  {
-    locale: i18n.locale.value,
-    relativeTimeFormatOptions: { style: props.format, numeric: 'auto' },
-    // Keep the spacing from Intl, which differs per locale and format.
-    insertSpace: false,
-  },
-  now.value,
-));
+const relative = computed(() => {
+  // Show "now" within a minute, instead of e.g. "in 0 sec." or "12 sec. ago".
+  if (Math.abs(date.value.getTime() - now.value.getTime()) < 60_000) {
+    return new Intl.RelativeTimeFormat(i18n.locale.value, { style: props.format, numeric: 'auto' }).format(0, 'second');
+  }
+  return formatTimeAgoIntl(
+    date.value,
+    {
+      locale: i18n.locale.value,
+      // Always use numbers, since words like "yesterday" are calendar based and can be off by one.
+      relativeTimeFormatOptions: { style: props.format, numeric: 'always' },
+      // Keep the spacing from Intl, which differs per locale and format.
+      insertSpace: false,
+    },
+    now.value,
+  );
+});
 
 const absolute = computed(() => new Intl.DateTimeFormat(
   i18n.locale.value,
