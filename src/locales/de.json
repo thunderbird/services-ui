@@ -46,9 +46,7 @@
     "reportFraud": "Missbrauch melden",
     "participationGuidelines": "Teilnahmebestimmungen",
     "contributeToThisSite": "Zum Inhalt beitragen",
-    "mzlaLinkText": "MZLA Technologies Corporation",
-    "creativeCommonsLinkText": "Creative-Commons-Lizenz",
-    "copywrite": "Thunderbird gehört zu {mzlaLink}, einer vollständigen Tochtergesellschaft der Nonprofit-Organisation Mozilla.org. Teile dieses Inhalts unterliegen dem Copyright ©1998-{currentYear} einzelner Mitwirkender. Der Inhalt ist unter einer {creativeCommonsLink} verfügbar."
+    "copywrite": "Thunderbird Technologies Corporation. Wir sind stolz darauf, Teil der Mozilla-Familie zu sein. Teile dieses Inhalts unterliegen dem ©1998–{currentYear} von einzelnen Mitwirkenden."
   },
   "icons": {
     "calendar": "Kalender",

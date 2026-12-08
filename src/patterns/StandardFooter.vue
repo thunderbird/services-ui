@@ -34,8 +34,6 @@ const urlMap = {
   dmcaNotice: 'https://www.mozilla.org/en-US/about/legal/report-infringement/',
   reportFraud: 'https://www.mozilla.org/about/legal/fraud-report/',
   participationGuidelines: 'https://www.mozilla.org/en-US/about/governance/policies/participation/',
-  mzlaLink: 'https://blog.thunderbird.net/2020/01/thunderbirds-new-home/',
-  creativeCommonsLink: 'https://www.mozilla.org/en-US/foundation/licensing/website-content/',
 } as const;
 
 const getUrl = (key: keyof typeof urlMap): string => urlMap[key];
@@ -70,18 +68,8 @@ const getUrl = (key: keyof typeof urlMap): string => urlMap[key];
 
         <p>
           <i18n-t keypath="footer.copywrite" :i18n="i18n">
-            <template v-slot:mzlaLink>
-              <a :href="getUrl('mzlaLink')">
-                {{ t('footer.mzlaLinkText') }}
-              </a>
-            </template>
             <template v-slot:currentYear>
               {{ new Date().getFullYear() }}
-            </template>
-            <template v-slot:creativeCommonsLink>
-              <a :href="getUrl('creativeCommonsLink')">
-                {{ t('footer.creativeCommonsLinkText') }}
-              </a>
             </template>
           </i18n-t>
         </p>
