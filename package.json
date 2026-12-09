@@ -18,6 +18,7 @@
     "dev": "vite",
     "build": "vite build --",
     "build:ce": "vite build --config vite.ce.config.ts",
+    "l10n:prepare": "node scripts/prepare-locales.mjs",
     "preview": "vite preview",
     "watch": "vite build --watch",
     "test:unit": "vitest",

@@ -48,6 +48,52 @@ You can build the library by running:
 pnpm run build
 ```
 
+### Translations
+
+The npm and Storybook workflows bundle German, French, Italian, and Japanese from
+the `main` branch of [thundermail-l10n](https://github.com/thunderbird/thundermail-l10n).
+The workflow log and job summary record the exact catalog commit used for each build.
+
+#### Test translations in Storybook
+
+Run these commands from the Services UI checkout. Skip the clone step if you
+already have a `thundermail-l10n` checkout and pass its path to `l10n:prepare`.
+
+```bash
+pnpm install
+git clone https://github.com/thunderbird/thundermail-l10n.git ../thundermail-l10n
+pnpm run l10n:prepare ../thundermail-l10n
+pnpm run storybook
+```
+
+To test a translation branch, check it out in `thundermail-l10n` before running
+`l10n:prepare`. After editing a catalog there, rerun `l10n:prepare` and reload Storybook.
+The same staging step also supplies translations to `pnpm run build`.
+
+In Storybook, open **Components → SwitchToggle → Legend**.
+[Open the local story](http://localhost:6006/?path=/story/components-switchtoggle--legend)
+
+In the browser console, set the locale and reload the page.
+
+```js
+localStorage.setItem('locale', 'fr');
+location.reload();
+```
+
+The French legend should read **Désactivé** and **Activé**. Repeat with `de`,
+`it`, `ja`, or `en` to check the other languages.
+
+To return to the browser's default language, clear the override and reload.
+
+```js
+localStorage.removeItem('locale');
+location.reload();
+```
+
+A locale without a staged catalog falls back to English. To remove the staged
+catalogs entirely, delete `src/locales/generated.json` and restart Storybook
+if it is running.
+
 ### Testing
 
 You can run the vue.js components tests by running:
