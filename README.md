@@ -103,6 +103,11 @@ pnpm install
 pnpm run test:components
 ```
 
+The first run of `test:components` or `test:unit` fetches `thundermail-l10n` into
+`.cache/thundermail-l10n`. Later runs use that checkout offline.
+Run `git -C .cache/thundermail-l10n pull --ff-only` to refresh it. To test a
+different checkout, set `SERVICES_UI_L10N_PATH` to its path before running the tests.
+
 Accessibility tests run against Storybook stories in a real browser via Playwright. The first time you run them, install the Playwright browser binaries:
 
 ```bash

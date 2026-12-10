@@ -12,10 +12,4 @@ runs:
         persist-credentials: false
     - name: Stage Services UI catalogs
       shell: bash
-      run: |
-        l10n_path=.cache/thundermail-l10n
-        l10n_sha=$(git --git-dir="$l10n_path/.git" rev-parse HEAD)
-        printf 'Using thundermail-l10n commit %s\n' "$l10n_sha"
-        printf 'Translation catalogs from [`%s`](https://github.com/thunderbird/thundermail-l10n/commit/%s).\n' \
-          "$l10n_sha" "$l10n_sha" >> "$GITHUB_STEP_SUMMARY"
-        node scripts/prepare-locales.mjs "$l10n_path"
+      run: node scripts/prepare-locales.mjs .cache/thundermail-l10n

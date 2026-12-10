@@ -27,7 +27,7 @@ describe('StandardFooter', () => {
     expect(text).not.toContain('footer.');
   });
 
-  it.each(['en', 'de'])('names Thunderbird Technologies Corporation in the %s copyright text', (locale) => {
+  it.each(['en', 'de'])('renders the %s copyright naming Thunderbird Technologies Corporation', (locale) => {
     const previousLocale = i18n.locale.value;
     i18n.locale.value = locale;
 
@@ -37,8 +37,12 @@ describe('StandardFooter', () => {
       });
 
       const copyright = wrapper.find('.mozilla-navigation-content p');
-      expect(copyright.text()).toContain('Thunderbird Technologies Corporation');
-      expect(copyright.text()).not.toContain('MZLA');
+      const text = copyright.text();
+      expect(i18n.te('footer.copywrite', locale), `Missing ${locale} footer copyright`).toBe(true);
+      const template = i18n.getLocaleMessage(locale).footer.copywrite;
+      expect(text).toBe(template.replaceAll('{currentYear}', String(new Date().getFullYear())));
+      expect(text).toContain('Thunderbird Technologies Corporation');
+      expect(text).not.toContain('MZLA');
       expect(copyright.findAll('a')).toHaveLength(0);
     } finally {
       i18n.locale.value = previousLocale;
