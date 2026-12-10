@@ -25,8 +25,8 @@ import { PrimaryButton } from '@thunderbirdops/services-ui';
 ```
 
 Services UI reads the page's `<html lang>` when it loads and uses the browser
-language if the page has no language. Built-in strings without a translation
-fall back to English.
+language if the page has no valid language tag. Built-in strings without a
+translation fall back to English.
 
 ## Library Development
 

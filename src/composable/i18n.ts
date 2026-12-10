@@ -14,9 +14,23 @@ const messages = {
   ...importedCatalogs,
   en,
 };
-const locale = globalThis.document?.documentElement?.lang
-  || globalThis.navigator?.language.split('-')[0]
-  || 'en';
+
+function canonicalLocale(language?: string): string | undefined {
+  const tag = language?.trim();
+  if (!tag) {
+    return undefined;
+  }
+
+  try {
+    return Intl.getCanonicalLocales(tag)[0];
+  } catch {
+    return undefined;
+  }
+}
+
+const locale = canonicalLocale(globalThis.document?.documentElement?.lang)
+  ?? canonicalLocale(globalThis.navigator?.language)?.split('-')[0]
+  ?? 'en';
 const instance: I18n<typeof messages, Record<string, never>, Record<string, never>, string, false> = createI18n({
   legacy: false,
   globalInjection: true,

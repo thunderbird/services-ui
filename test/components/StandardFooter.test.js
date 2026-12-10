@@ -11,6 +11,7 @@ describe('StandardFooter', () => {
   afterEach(() => {
     wrapper?.unmount();
     wrapper = undefined;
+    vi.unstubAllGlobals();
   });
 
   it('renders the copyright text without a global vue-i18n instance', () => {
@@ -27,9 +28,21 @@ describe('StandardFooter', () => {
     expect(text).not.toContain('footer.');
   });
 
-  it.each(['en', 'de'])('renders the %s copyright naming Thunderbird Technologies Corporation', async (locale) => {
-    const previousLanguage = document.documentElement.lang;
-    document.documentElement.lang = locale;
+  it.each([
+    ['the page declares English', 'en', 'en', 'en'],
+    ['the page declares German', 'de', 'de', 'de'],
+    ['the page omits its language', null, 'de', 'de'],
+    ['the page has a malformed language tag', 'en_US', 'de', 'de'],
+    ['there is no catalog for the page language', 'xx', 'xx', 'en'],
+  ])('renders the copyright when %s', async (_, pageLanguage, locale, catalogLocale) => {
+    const html = document.documentElement;
+    const previousLanguage = html.getAttribute('lang');
+    if (pageLanguage === null) {
+      html.removeAttribute('lang');
+    } else {
+      html.lang = pageLanguage;
+    }
+    vi.stubGlobal('navigator', { language: 'de-DE' });
     vi.resetModules();
 
     try {
@@ -41,17 +54,21 @@ describe('StandardFooter', () => {
 
       const copyright = wrapper.find('.mozilla-navigation-content p');
       const text = copyright.text();
-      expect(i18n.te('footer.copywrite', locale), `Missing ${locale} footer copyright`).toBe(true);
+      expect(i18n.te('footer.copywrite', catalogLocale), `Missing ${catalogLocale} footer copyright`).toBe(true);
       expect(i18n.locale.value).toBe(locale);
       const year = String(new Date().getFullYear());
-      const expected = i18n.t('footer.copywrite', { currentYear: year }, { locale });
+      const expected = i18n.t('footer.copywrite', { currentYear: year }, { locale: catalogLocale });
       expect(text).toBe(expected.trim());
       expect(text).toContain(year);
       expect(text).toContain('Thunderbird Technologies Corporation');
       expect(text).not.toContain('MZLA');
       expect(copyright.findAll('a')).toHaveLength(0);
     } finally {
-      document.documentElement.lang = previousLanguage;
+      if (previousLanguage === null) {
+        html.removeAttribute('lang');
+      } else {
+        html.lang = previousLanguage;
+      }
     }
   });
 });
