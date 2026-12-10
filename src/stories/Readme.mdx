@@ -20,7 +20,7 @@ Storybook doesn't allow us to format their autodoc source files without overridi
 
 ## Localization
 
-Localization is supplied by vue-i18n. However there currently isn't a switch for available, so it defaults to your
-navigator.language value.
-
-To adjust it, create a localstorage key named `locale` with the value of either `en` (English) or `de` (German).
+Services UI uses Vue I18n and defaults to the browser language. Set the local storage
+key `locale` and reload to override it. Published Storybook builds support `en`,
+`de`, `fr`, `it`, and `ja`. Local builds include `en` by default and pick up the
+other languages after you stage their catalogs from `thundermail-l10n`.

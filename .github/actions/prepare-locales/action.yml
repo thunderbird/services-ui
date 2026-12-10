@@ -1,0 +1,15 @@
+name: Prepare Services UI translations
+description: Stage the Services UI catalogs for the build
+runs:
+  using: composite
+  steps:
+    - name: Check out thundermail-l10n
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: thunderbird/thundermail-l10n
+        ref: main
+        path: .cache/thundermail-l10n
+        persist-credentials: false
+    - name: Stage Services UI catalogs
+      shell: bash
+      run: node scripts/prepare-locales.mjs .cache/thundermail-l10n

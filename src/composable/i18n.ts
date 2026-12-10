@@ -2,12 +2,17 @@
 import { createI18n, type Composer, type I18n } from 'vue-i18n';
 
 // language source files
-import de from '@/locales/de.json';
 import en from '@/locales/en.json';
 
+const [importedCatalogs] = Object.values(
+  import.meta.glob<Record<string, typeof en>>('../locales/generated.json', {
+    eager: true,
+    import: 'default',
+  }),
+);
 const messages = {
-  de, // German
-  en, // English
+  ...importedCatalogs,
+  en,
 };
 const loc = localStorage?.getItem('locale') ?? navigator.language.split('-')[0];
 const instance: I18n<typeof messages, Record<string, never>, Record<string, never>, string, false> = createI18n({

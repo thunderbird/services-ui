@@ -29,6 +29,8 @@ jobs:
           validate-src:
             - 'src/**'
             - 'test/**'
+            - 'scripts/prepare-locales.mjs'
+            - 'package.json'
             - '.github/workflows/validate.yml'
 
   lint:

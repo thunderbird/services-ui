@@ -37,6 +37,8 @@ jobs:
       - name: Install project deps
         run: pnpm install --frozen-lockfile
 
+      - uses: ./.github/actions/prepare-locales
+
       - name: Build project
         run: npm run build
 

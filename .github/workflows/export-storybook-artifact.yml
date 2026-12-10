@@ -31,6 +31,8 @@ jobs:
       - name: Install Deps
         run: pnpm install --frozen-lockfile
 
+      - uses: ./.github/actions/prepare-locales
+
       - name: Build Storybook
         run: pnpm run build-storybook
 
