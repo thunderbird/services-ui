@@ -1,6 +1,5 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { i18n } from '@/composable/i18n';
 import StandardFooter from '@/patterns/StandardFooter.vue';
 
 // Mounted without the vue-i18n plugin on purpose, to match a consumer app that doesn't have it installed
@@ -10,7 +9,9 @@ describe('StandardFooter', () => {
   const contributeToThisSiteUrl = 'https://example.org/contribute';
 
   afterEach(() => {
-    wrapper.unmount();
+    wrapper?.unmount();
+    wrapper = undefined;
+    vi.unstubAllGlobals();
   });
 
   it('renders the copyright text without a global vue-i18n instance', () => {
@@ -27,27 +28,47 @@ describe('StandardFooter', () => {
     expect(text).not.toContain('footer.');
   });
 
-  it.each(['en', 'de'])('renders the %s copyright naming Thunderbird Technologies Corporation', (locale) => {
-    const previousLocale = i18n.locale.value;
-    i18n.locale.value = locale;
+  it.each([
+    ['the page declares English', 'en', 'en', 'en'],
+    ['the page declares German', 'de', 'de', 'de'],
+    ['the page omits its language', null, 'de', 'de'],
+    ['the page has a malformed language tag', 'en_US', 'de', 'de'],
+    ['there is no catalog for the page language', 'xx', 'xx', 'en'],
+  ])('renders the copyright when %s', async (_, pageLanguage, locale, catalogLocale) => {
+    const html = document.documentElement;
+    const previousLanguage = html.getAttribute('lang');
+    if (pageLanguage === null) {
+      html.removeAttribute('lang');
+    } else {
+      html.lang = pageLanguage;
+    }
+    vi.stubGlobal('navigator', { language: 'de-DE' });
+    vi.resetModules();
 
     try {
-      wrapper = mount(StandardFooter, {
+      const { i18n } = await import('@/composable/i18n');
+      const { default: LocalizedFooter } = await import('@/patterns/StandardFooter.vue');
+      wrapper = mount(LocalizedFooter, {
         propsData: { contributeToThisSiteUrl },
       });
 
       const copyright = wrapper.find('.mozilla-navigation-content p');
       const text = copyright.text();
-      expect(i18n.te('footer.copywrite', locale), `Missing ${locale} footer copyright`).toBe(true);
+      expect(i18n.te('footer.copywrite', catalogLocale), `Missing ${catalogLocale} footer copyright`).toBe(true);
+      expect(i18n.locale.value).toBe(locale);
       const year = String(new Date().getFullYear());
-      const expected = i18n.t('footer.copywrite', { currentYear: year }, { locale });
+      const expected = i18n.t('footer.copywrite', { currentYear: year }, { locale: catalogLocale });
       expect(text).toBe(expected.trim());
       expect(text).toContain(year);
       expect(text).toContain('Thunderbird Technologies Corporation');
       expect(text).not.toContain('MZLA');
       expect(copyright.findAll('a')).toHaveLength(0);
     } finally {
-      i18n.locale.value = previousLocale;
+      if (previousLanguage === null) {
+        html.removeAttribute('lang');
+      } else {
+        html.lang = previousLanguage;
+      }
     }
   });
 });
