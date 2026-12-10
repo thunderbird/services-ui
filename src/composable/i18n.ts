@@ -14,11 +14,13 @@ const messages = {
   ...importedCatalogs,
   en,
 };
-const loc = localStorage?.getItem('locale') ?? navigator.language.split('-')[0];
+const locale = globalThis.document?.documentElement?.lang
+  || globalThis.navigator?.language.split('-')[0]
+  || 'en';
 const instance: I18n<typeof messages, Record<string, never>, Record<string, never>, string, false> = createI18n({
   legacy: false,
   globalInjection: true,
-  locale: loc,
+  locale,
   fallbackLocale: 'en',
   messages,
 });
