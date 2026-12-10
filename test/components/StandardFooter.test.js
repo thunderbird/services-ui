@@ -39,8 +39,10 @@ describe('StandardFooter', () => {
       const copyright = wrapper.find('.mozilla-navigation-content p');
       const text = copyright.text();
       expect(i18n.te('footer.copywrite', locale), `Missing ${locale} footer copyright`).toBe(true);
-      const template = i18n.getLocaleMessage(locale).footer.copywrite;
-      expect(text).toBe(template.replaceAll('{currentYear}', String(new Date().getFullYear())));
+      const year = String(new Date().getFullYear());
+      const expected = i18n.t('footer.copywrite', { currentYear: year }, { locale });
+      expect(text).toBe(expected.trim());
+      expect(text).toContain(year);
       expect(text).toContain('Thunderbird Technologies Corporation');
       expect(text).not.toContain('MZLA');
       expect(copyright.findAll('a')).toHaveLength(0);
